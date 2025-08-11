@@ -1,6 +1,8 @@
+import { dbConnect } from "@/services/mongo";
 import localFont from "next/font/local";
 import Navbar from "./components/Navbar";
 import "./globals.css";
+import AuthProvider from "./providers/AuthProvider";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -14,18 +16,21 @@ const geistMono = localFont({
 });
 
 export const metadata = {
-  title: "Evento",
-  description: "Join the Event",
+  title: "Evento - Home",
+  description: "Join online Events all around the world",
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  await dbConnect();
   return (
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <Navbar />
-        <main className="py-8">{children}</main>
+        <AuthProvider>
+          <Navbar />
+          <main className="py-8">{children}</main>
+        </AuthProvider>
       </body>
     </html>
   );

@@ -1,34 +1,55 @@
+'use client'
+import { useState } from "react";
+import { performLogin } from "@/app/actions";
+import { useAuth } from "@/app/hooks/useAuth";
+import { useRouter } from "next/navigation";
+
 export default function LoginForm() {
+  const [error, setError] = useState();
+  const {setAuth} = useAuth();
+  const router = useRouter();
+   
+  async function onSubmit(e) {
+    e.preventDefault();
+    try{
+      const formData = new FormData(e.currentTarget);
+      const found =  await performLogin(formData);
+
+      if (found){
+        setAuth(found);
+        router.push('/');
+      }else{
+        setError('Please provide valid login credentials');
+      }
+
+    }catch(err){
+      setError("Login failed ", err.message);
+    }
+  }
   return (
-    <section className="h-screen grid place-items-center">
-      <div className="max-w-[450px] w-full mx-auto p-6 border border-gray-700/20 rounded-md">
-        <h4 className="font-bold text-2xl">Sign in</h4>
-        <form className="login-form">
-          <div>
-            <label htmlFor="email">Email Address</label>
-            <input type="email" name="email" id="email" />
-          </div>
+    <>
+    <div>
+      {error && <p className="my-2 text-red-600 ">{error}</p>}
+    </div>
 
-          <div>
-            <label htmlFor="password">Password</label>
-            <input type="password" name="password" id="password" />
-          </div>
-
-          <button
-            type="submit"
-            className="btn-primary w-full mt-4 bg-indigo-600 hover:bg-indigo-800"
-          >
-            Login
-          </button>
-        </form>
-
-        <span className="text-center text-xs text-gray-500">
-          Dont have an account?
-          <a className="underline hover:text-indigo-600" href="./register.html">
-            Register
-          </a>
-        </span>
+    <form className="login-form" onSubmit={onSubmit}>
+      <div>
+        <label htmlFor="email">Email Address</label>
+        <input type="email" name="email" id="email" />
       </div>
-    </section>
+
+      <div>
+        <label htmlFor="password">Password</label>
+        <input type="password" name="password" id="password" />
+      </div>
+
+      <button
+        type="submit"
+        className="btn-primary w-full mt-4 bg-indigo-600 hover:bg-indigo-800"
+      >
+        Login
+      </button>
+    </form>
+    </>
   );
 }
